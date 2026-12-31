@@ -1,0 +1,2369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>치이카와 키우기</title>
+  <meta name="description" content="귀여운 치이카와를 쓰다듬고 간식을 주며 레벨 10까지 키우는 힐링 방치형 클리커 게임" />
+  <meta property="og:title" content="치이카와 키우기" />
+  <meta property="og:description" content="귀여운 치이카와를 쓰다듬고 간식을 주며 레벨 10까지 키우는 힐링 방치형 클리커 게임" />
+  <meta property="og:type" content="website" />
+
+  <style>
+    /* =====================================================================
+       1. 디자인 토큰 (밝고 귀여운 파스텔 테마)
+       ===================================================================== */
+    :root {
+      --bg-canvas: #fff8f3;
+      --bg-surface: #ffffff;
+      --bg-surface-soft: #fff3eb;
+      --bg-disabled: #f5f0ec;
+      --border-subtle: #efe1d8;
+      --border-strong: #e2cbbe;
+
+      --text-primary: #4e3b36;
+      --text-secondary: #836d66;
+      --text-muted: #b09d96;
+
+      --pink: #ff7fa3;
+      --pink-dark: #e05c83;
+      --pink-soft: #fff0f4;
+      --pink-border: #ffd1df;
+
+      --butter: #f59e0b;
+      --butter-soft: #fff9e6;
+      --butter-border: #fce08b;
+
+      --sky: #38a3d1;
+      --sky-soft: #eef9ff;
+      --sky-border: #bae6fd;
+
+      --mint: #10b981;
+      --mint-soft: #ecfdf5;
+      --mint-border: #a7f3d0;
+
+      --lavender: #8b5cf6;
+      --lavender-soft: #f5f3ff;
+      --lavender-border: #ddd6fe;
+
+      --danger: #e15268;
+
+      --shadow-card: 0 8px 24px rgba(96, 68, 58, 0.06);
+      --shadow-soft: 0 4px 14px rgba(96, 68, 58, 0.05);
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    body {
+      background-image:
+        radial-gradient(680px 420px at 10% 0%, rgba(255, 182, 204, 0.36), transparent 70%),
+        radial-gradient(620px 420px at 92% 95%, rgba(186, 230, 253, 0.44), transparent 70%),
+        radial-gradient(circle at 1px 1px, rgba(226, 203, 190, 0.45) 1.2px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(255, 127, 163, 0.65);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* =====================================================================
+       2. 레이아웃 컨테이너 & 상단 헤더
+       ===================================================================== */
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 4px 14px;
+      border-bottom: 1.5px solid var(--border-subtle);
+    }
+
+    .brand {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .brand span {
+      color: var(--pink-dark);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 var(--border-subtle);
+      transition: transform 90ms ease, border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-surface-soft);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+    }
+
+    .icon-btn.active {
+      border-color: var(--pink-border);
+      color: var(--pink-dark);
+      background: var(--pink-soft);
+      box-shadow: 0 2px 0 #f8c1d1;
+    }
+
+    .icon-btn.danger:hover {
+      border-color: #f9b4be;
+      color: var(--danger);
+      background: #fff1f3;
+    }
+
+    /* =====================================================================
+       3. 상단 핵심 지표 카드 (코인 / 초당 생산량 / 누적 클릭)
+       ===================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stat-card.primary {
+      background: linear-gradient(155deg, #fffdf5 0%, var(--butter-soft) 100%);
+      border-color: var(--butter-border);
+    }
+
+    .stat-card.cps {
+      background: linear-gradient(155deg, #f8fdff 0%, var(--sky-soft) 100%);
+      border-color: var(--sky-border);
+    }
+
+    .stat-card.clicks {
+      background: linear-gradient(155deg, #fff9fb 0%, var(--pink-soft) 100%);
+      border-color: var(--pink-border);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stat-card.primary .stat-value { color: #c87406; }
+    .stat-card.cps .stat-value { color: #167fae; }
+    .stat-card.clicks .stat-value { color: var(--pink-dark); }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .fever-inline {
+      color: #c87406;
+      font-weight: 800;
+    }
+
+    /* =====================================================================
+       4. 메인 2단 레이아웃 (치이카와 육성 아레나 + 상점/꾸미기/미션)
+       ===================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(340px, 0.94fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* 레벨 1~10 진행 박스 */
+    .level-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px dashed var(--border-subtle);
+    }
+
+    .level-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .level-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .level-title strong {
+      color: var(--pink-dark);
+      margin-right: 6px;
+    }
+
+    .level-progress-text {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #f5ebe4;
+      border: 1px solid #eadad0;
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff9ebb 0%, #ff7fa3 52%, #ffd166 100%);
+      transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .level-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .level-pip {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #f1e6df;
+      transition: background-color 200ms ease;
+    }
+
+    .level-pip.done {
+      background: #ff9ebb;
+    }
+
+    .level-pip.current {
+      background: var(--butter);
+    }
+
+    /* 포만감 & 기분 케어 게이지 */
+    .care-meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .meter-item {
+      background: #fffaf6;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .meter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #efe5de;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 200ms ease;
+    }
+
+    .meter-fill.hunger {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    }
+
+    .meter-fill.mood {
+      background: linear-gradient(90deg, #fb7185, #ff7fa3);
+    }
+
+    /* 클릭 아레나 & 치이카와 캐릭터 버튼 */
+    .arena {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 332px;
+      margin: 14px 0 12px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at 50% 48%, #fffdf8 0%, #fff0f4 64%, #fde9f0 100%);
+      border: 1.5px solid #f7d8e2;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .arena.fever {
+      background: radial-gradient(circle at 50% 48%, #fffef2 0%, #ffefc2 60%, #ffe0e9 100%);
+      border-color: #fcd34d;
+    }
+
+    .deco-dot {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.58;
+    }
+    .deco-dot.d1 { width: 22px; height: 22px; background: #ffe08a; top: 18%; left: 14%; }
+    .deco-dot.d2 { width: 14px; height: 14px; background: #bae6fd; top: 24%; right: 16%; }
+    .deco-dot.d3 { width: 18px; height: 18px; background: #fecdd3; bottom: 20%; left: 20%; }
+    .deco-dot.d4 { width: 12px; height: 12px; background: #bbf7d0; bottom: 28%; right: 18%; }
+
+    /* 말풍선 */
+    .speech-bubble {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px) scale(0.95);
+      background: #ffffff;
+      border: 1.5px solid var(--pink-border);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 5px 16px rgba(96, 68, 58, 0.1);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 10;
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .speech-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* 보너스 배수 알림 바 (아레나 상단 우측 조용히) */
+    .bonus-indicator {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #b45309;
+      z-index: 6;
+    }
+
+    /* 치이카와 바닥 그림자 */
+    .chiikawa-shadow {
+      position: absolute;
+      bottom: 42px;
+      width: 158px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(124, 86, 78, 0.14);
+      pointer-events: none;
+      transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), opacity 90ms ease;
+    }
+
+    .chiikawa-btn {
+      position: relative;
+      z-index: 2;
+      width: 244px;
+      height: 244px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      background: transparent;
+      border: none;
+      transform-origin: center 78%;
+      transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1);
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    .chiikawa-btn:hover { transform: scale(1.03); }
+
+    .chiikawa-btn.pressed,
+    .chiikawa-btn:active {
+      animation: none;
+      transform: scaleX(1.09) scaleY(0.87) translateY(9px);
+    }
+
+    .chiikawa-btn.pressed + .chiikawa-shadow,
+    .chiikawa-btn:active + .chiikawa-shadow {
+      transform: scaleX(1.16) scaleY(0.85);
+      opacity: 0.9;
+    }
+
+    /* 표정 상태 제어 */
+    .face-happy,
+    .face-sad {
+      opacity: 0;
+      transition: opacity 80ms ease;
+    }
+    .face-normal {
+      opacity: 1;
+      transition: opacity 80ms ease;
+    }
+
+    .chiikawa-btn.sad .face-normal { opacity: 0; }
+    .chiikawa-btn.sad .face-sad { opacity: 1; }
+
+    .chiikawa-btn.pressed .face-happy,
+    .chiikawa-btn:active .face-happy,
+    .chiikawa-btn.happy-temp .face-happy { opacity: 1; }
+
+    .chiikawa-btn.pressed .face-normal,
+    .chiikawa-btn:active .face-normal,
+    .chiikawa-btn.happy-temp .face-normal,
+    .chiikawa-btn.pressed .face-sad,
+    .chiikawa-btn:active .face-sad,
+    .chiikawa-btn.happy-temp .face-sad { opacity: 0; }
+
+    /* 장착 액세서리 표시 제어 */
+    .accessory { display: none; }
+    .accessory.show { display: block; }
+
+    .chiikawa-svg {
+      width: 230px;
+      height: 222px;
+      overflow: visible;
+      filter: drop-shadow(0 8px 16px rgba(102, 72, 66, 0.12));
+    }
+
+    .power-label {
+      margin-top: -12px;
+      position: relative;
+      z-index: 3;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--pink-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(224, 92, 131, 0.12);
+    }
+
+    /* 랜덤 황금 별사탕 보너스 오브 */
+    .star-candy {
+      position: absolute;
+      z-index: 15;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fffbeb, #fde047 60%, #f59e0b 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      animation: starBob 1.5s ease-in-out infinite;
+      transition: transform 100ms ease;
+    }
+
+    .star-candy:hover {
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    @keyframes starBob {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(-6deg); }
+      50% { transform: translate(-50%, -50%) translateY(-8px) rotate(6deg); }
+    }
+
+    /* 하단 케어 & 미니게임 액션 버튼 3종 */
+    .care-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .care-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: #fffdfb;
+      box-shadow: 0 3px 0 var(--border-subtle);
+      transition: transform 80ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .care-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .care-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-subtle);
+    }
+
+    .care-btn.snack {
+      background: var(--butter-soft);
+      border-color: var(--butter-border);
+      box-shadow: 0 3px 0 #f4ce6a;
+    }
+
+    .care-btn.pet {
+      background: var(--pink-soft);
+      border-color: var(--pink-border);
+      box-shadow: 0 3px 0 #f6b6c9;
+    }
+
+    .care-btn.gacha {
+      background: var(--lavender-soft);
+      border-color: var(--lavender-border);
+      box-shadow: 0 3px 0 #c7bdf9;
+    }
+
+    .care-btn:disabled {
+      cursor: not-allowed;
+      background: var(--bg-disabled);
+      border-color: #e9e1dc;
+      color: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .care-btn-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .care-btn:disabled .care-btn-title {
+      color: var(--text-muted);
+    }
+
+    .care-btn-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .arena-caption {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* 리플, 반짝이, 플로팅 "+1" */
+    .ripple {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 127, 163, 0.65);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.5);
+      animation: rippleOut 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 1;
+    }
+
+    .spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+      transform: translate(-50%, -50%);
+      animation: sparkFly 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .floating-text {
+      position: absolute;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: #e05c83;
+      text-shadow:
+        -1.5px -1.5px 0 #ffffff,
+         1.5px -1.5px 0 #ffffff,
+        -1.5px  1.5px 0 #ffffff,
+         1.5px  1.5px 0 #ffffff,
+         0 4px 10px rgba(224, 92, 131, 0.28);
+      transform: translate(-50%, -50%);
+      animation: floatUp 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 12;
+      white-space: nowrap;
+    }
+
+    .floating-text.bonus {
+      font-size: 1.6rem;
+      color: #d97706;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(0.88); }
+      18% { opacity: 1; transform: translate(-50%, -50%) translateY(-18px) scale(1.16); }
+      100% { opacity: 0; transform: translate(-50%, -50%) translateY(-88px) scale(0.96); }
+    }
+
+    @keyframes rippleOut {
+      0% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.7); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+    }
+
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(0.25); }
+    }
+
+    /* =====================================================================
+       5. 오른쪽 패널 (업그레이드 / 꾸미기 / 미션 탭)
+       ===================================================================== */
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .filter-tab {
+      padding: 7px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .filter-tab:hover { color: var(--text-primary); }
+
+    .filter-tab.active {
+      background: #ffffff;
+      color: var(--pink-dark);
+      box-shadow: 0 2px 6px rgba(96, 68, 58, 0.08);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .item-card {
+      background: #fffdfb;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .item-card.affordable {
+      background: #fff8fa;
+      border-color: var(--pink-border);
+    }
+
+    .item-card.affordable:hover {
+      background: var(--pink-soft);
+      border-color: var(--pink);
+    }
+
+    .item-card.equipped {
+      background: var(--mint-soft);
+      border-color: var(--mint-border);
+    }
+
+    .item-card.locked {
+      background: var(--bg-disabled);
+      border-color: #ebe3dd;
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .item-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .item-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    .item-card.locked .item-name { color: var(--text-secondary); }
+
+    .item-desc {
+      font-size: 0.77rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .quest-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #ede3dc;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .quest-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff9ebb, #fbbf24);
+      border-radius: 999px;
+    }
+
+    .action-btn {
+      flex-shrink: 0;
+      min-width: 98px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--pink);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      box-shadow: 0 3px 0 var(--pink-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      white-space: nowrap;
+      transition: transform 80ms ease, filter 120ms ease, background-color 140ms ease, box-shadow 80ms ease;
+    }
+
+    .action-btn:hover:not(:disabled) { filter: brightness(1.04); }
+
+    .action-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--pink-dark);
+    }
+
+    .action-btn.equip {
+      background: var(--sky);
+      box-shadow: 0 3px 0 #1f82ae;
+    }
+
+    .action-btn.claim {
+      background: var(--butter);
+      box-shadow: 0 3px 0 #c87406;
+    }
+
+    .action-btn.done {
+      background: var(--mint);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .action-btn:disabled {
+      cursor: not-allowed;
+      background: #e5ddd7;
+      color: #9e8f88;
+      box-shadow: none;
+    }
+
+    .action-btn .sub {
+      font-size: 0.67rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    /* =====================================================================
+       6. 푸터, 토스트 알림, 초기화 확인 모달
+       ===================================================================== */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #ffffff;
+      border: 2px solid var(--butter-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      box-shadow: 0 12px 28px rgba(96, 68, 58, 0.14);
+      animation: toastIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .toast-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #c87406;
+    }
+
+    .toast-desc {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(78, 59, 54, 0.36);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: 0 22px 54px rgba(78, 59, 54, 0.18);
+    }
+
+    .modal-title { font-size: 1.08rem; font-weight: 800; color: var(--text-primary); }
+    .modal-desc { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; line-height: 1.55; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+    .btn-ghost {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: #fffdfb;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .btn-ghost:hover { color: var(--text-primary); border-color: var(--border-strong); }
+
+    .btn-danger {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: 0 3px 0 #c03950;
+    }
+    .btn-danger:hover { filter: brightness(1.04); }
+
+    /* =====================================================================
+       7. 반응형 (태블릿 / 모바일)
+       ===================================================================== */
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+      .arena { min-height: 300px; }
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 12px 14px 32px; gap: 12px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-card.primary { grid-column: 1 / -1; }
+      .panel { padding: 16px; }
+      .chiikawa-btn { width: 214px; height: 214px; }
+      .chiikawa-svg { width: 200px; height: 194px; }
+      .chiikawa-shadow { bottom: 36px; width: 136px; }
+      .item-card { padding: 12px; }
+      .action-btn { min-width: 88px; padding: 8px 10px; }
+      .care-btn { padding: 9px 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .chiikawa-btn, .floating-text, .ripple, .spark, .toast, .star-candy { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 상단 헤더 -->
+    <header class="topbar">
+      <div class="brand">치이카와 <span>키우기</span></div>
+      <div class="topbar-actions">
+        <button type="button" id="soundToggleBtn" class="icon-btn active" aria-pressed="true">
+          사운드 켬
+        </button>
+        <button type="button" id="resetBtn" class="icon-btn danger">
+          초기화
+        </button>
+      </div>
+    </header>
+
+    <!-- 상단 핵심 지표 -->
+    <section class="stats-grid" aria-label="게임 현황">
+      <div class="stat-card primary">
+        <div class="stat-label">보유 코인</div>
+        <div id="coinsValue" class="stat-value tabular">0</div>
+        <div id="totalEarnedText" class="stat-sub tabular">누적 획득 0 코인</div>
+      </div>
+      <div class="stat-card cps">
+        <div class="stat-label">초당 생산량</div>
+        <div id="cpsValue" class="stat-value tabular">+0/초</div>
+        <div id="clickPowerText" class="stat-sub tabular">클릭당 +1 코인</div>
+      </div>
+      <div class="stat-card clicks">
+        <div class="stat-label">누적 클릭 수</div>
+        <div id="clicksValue" class="stat-value tabular">0</div>
+        <div id="bonusStatusText" class="stat-sub">행복 보너스 확인 중</div>
+      </div>
+    </section>
+
+    <!-- 메인 워크스페이스 -->
+    <main class="workspace">
+      <!-- 왼쪽: 레벨 1~10 + 포만감/기분 + 치이카와 클릭 아레나 + 케어/뽑기 -->
+      <section class="panel" aria-label="치이카와 돌보기 영역">
+        <div class="level-box">
+          <div class="level-row">
+            <div class="level-title">
+              <strong id="levelBadge">Lv.1 / 10</strong>
+              <span id="levelName">아기 치이카와</span>
+            </div>
+            <div id="levelProgressText" class="level-progress-text tabular">0 / 100</div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="levelProgressBarWrap">
+            <div id="levelProgressFill" class="progress-fill"></div>
+          </div>
+          <div id="levelSteps" class="level-steps" aria-label="레벨 1~10 달성 표시"></div>
+        </div>
+
+        <!-- 포만감 & 기분 미니 게이지 -->
+        <div class="care-meters">
+          <div class="meter-item">
+            <div class="meter-top">
+              <span>포만감</span>
+              <span id="hungerText" class="tabular">80%</span>
+            </div>
+            <div class="meter-track">
+              <div id="hungerFill" class="meter-fill hunger" style="width: 80%"></div>
+            </div>
+          </div>
+          <div class="meter-item">
+            <div class="meter-top">
+              <span>기분</span>
+              <span id="moodText" class="tabular">80%</span>
+            </div>
+            <div class="meter-track">
+              <div id="moodFill" class="meter-fill mood" style="width: 80%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 클릭 아레나 -->
+        <div id="arena" class="arena">
+          <span class="deco-dot d1" aria-hidden="true"></span>
+          <span class="deco-dot d2" aria-hidden="true"></span>
+          <span class="deco-dot d3" aria-hidden="true"></span>
+          <span class="deco-dot d4" aria-hidden="true"></span>
+
+          <div id="speechBubble" class="speech-bubble" role="status" aria-live="polite"></div>
+          <div id="bonusIndicator" class="bonus-indicator tabular"></div>
+
+          <button type="button" id="coinClickBtn" class="chiikawa-btn" aria-label="치이카와 클릭 버튼">
+            <svg class="chiikawa-svg" viewBox="0 0 240 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- 왼쪽 귀 -->
+              <circle cx="62" cy="56" r="28" fill="#FFFFFF" stroke="#533E38" stroke-width="6" stroke-linejoin="round" />
+              <circle cx="63" cy="58" r="14" fill="#FFC4D4" />
+
+              <!-- 오른쪽 귀 -->
+              <circle cx="178" cy="56" r="28" fill="#FFFFFF" stroke="#533E38" stroke-width="6" stroke-linejoin="round" />
+              <circle cx="177" cy="58" r="14" fill="#FFC4D4" />
+
+              <!-- 통통한 얼굴 & 몸통 실루엣 -->
+              <path
+                d="M120 38C171 38 206 72 206 124C206 174 176 202 120 202C64 202 34 174 34 124C34 72 69 38 120 38Z"
+                fill="#FFFFFF"
+                stroke="#533E38"
+                stroke-width="6"
+                stroke-linejoin="round"
+              />
+
+              <!-- 이마 하이라이트 -->
+              <ellipse cx="96" cy="64" rx="22" ry="9" fill="#FFF7F2" transform="rotate(-12 96 64)" />
+
+              <!-- 귀여운 양손 -->
+              <ellipse cx="64" cy="186" rx="18" ry="13" fill="#FFFFFF" stroke="#533E38" stroke-width="5.5" transform="rotate(14 64 186)" />
+              <ellipse cx="176" cy="186" rx="18" ry="13" fill="#FFFFFF" stroke="#533E38" stroke-width="5.5" transform="rotate(-14 176 186)" />
+
+              <!-- 발그레한 볼터치 -->
+              <g>
+                <ellipse cx="68" cy="136" rx="18" ry="12" fill="#FFB3C6" opacity="0.88" />
+                <line x1="60" y1="139" x2="64" y2="132" stroke="#F06D91" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+                <line x1="67" y1="140" x2="71" y2="133" stroke="#F06D91" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+                <line x1="74" y1="139" x2="78" y2="132" stroke="#F06D91" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+
+                <ellipse cx="172" cy="136" rx="18" ry="12" fill="#FFB3C6" opacity="0.88" />
+                <line x1="163" y1="139" x2="167" y2="132" stroke="#F06D91" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+                <line x1="170" y1="140" x2="174" y2="133" stroke="#F06D91" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+                <line x1="177" y1="139" x2="181" y2="132" stroke="#F06D91" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+              </g>
+
+              <!-- 평소 표정 -->
+              <g class="face-normal">
+                <path d="M84 95C88 91 93 91 97 94" stroke="#533E38" stroke-width="3.6" stroke-linecap="round" />
+                <path d="M143 94C147 91 152 91 156 95" stroke="#533E38" stroke-width="3.6" stroke-linecap="round" />
+                <circle cx="91" cy="116" r="10.5" fill="#4A3530" />
+                <circle cx="87.5" cy="112" r="3.6" fill="#FFFFFF" />
+                <circle cx="94" cy="120" r="1.5" fill="#FFFFFF" opacity="0.8" />
+                <circle cx="149" cy="116" r="10.5" fill="#4A3530" />
+                <circle cx="145.5" cy="112" r="3.6" fill="#FFFFFF" />
+                <circle cx="152" cy="120" r="1.5" fill="#FFFFFF" opacity="0.8" />
+                <path d="M107 134C107 141 117 142 120 135C123 142 133 141 133 134" stroke="#533E38" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </g>
+
+              <!-- 배고프거나 심심할 때 표정 -->
+              <g class="face-sad">
+                <path d="M83 96C87 99 93 98 97 94" stroke="#533E38" stroke-width="3.6" stroke-linecap="round" />
+                <path d="M143 94C147 98 153 99 157 96" stroke="#533E38" stroke-width="3.6" stroke-linecap="round" />
+                <circle cx="91" cy="118" r="9.5" fill="#4A3530" />
+                <circle cx="88" cy="114.5" r="3.2" fill="#FFFFFF" />
+                <circle cx="149" cy="118" r="9.5" fill="#4A3530" />
+                <circle cx="146" cy="114.5" r="3.2" fill="#FFFFFF" />
+                <path d="M110 140C115 134 125 134 130 140" stroke="#533E38" stroke-width="4.2" stroke-linecap="round" fill="none" />
+                <!-- 작은 땀방울 -->
+                <path d="M188 86C188 86 196 98 196 104C196 108.4 192.4 112 188 112C183.6 112 180 108.4 180 104C180 98 188 86 188 86Z" fill="#7DD3FC" stroke="#38A3D1" stroke-width="2.5" />
+              </g>
+
+              <!-- 클릭 / 기분 좋을 때 표정 -->
+              <g class="face-happy">
+                <path d="M82 117C87 109 95 109 100 117" stroke="#4A3530" stroke-width="5" stroke-linecap="round" fill="none" />
+                <path d="M140 117C145 109 153 109 158 117" stroke="#4A3530" stroke-width="5" stroke-linecap="round" fill="none" />
+                <path d="M107 131C108 145 132 145 133 131C128 134 123 134 120 131C117 134 112 134 107 131Z" fill="#FF8FAB" stroke="#533E38" stroke-width="3.8" stroke-linejoin="round" />
+                <path d="M36 96L40 86L44 96L54 100L44 104L40 114L36 104L26 100Z" fill="#FFD166" />
+                <path d="M202 88L205 80L208 88L216 91L208 94L205 102L202 94L194 91Z" fill="#FF7FA3" />
+              </g>
+
+              <!-- 꾸미기 액세서리 1: 딸기 리본 -->
+              <g id="acc-ribbon" class="accessory">
+                <path d="M164 42C150 28 139 39 153 50Z" fill="#FF7FA3" stroke="#533E38" stroke-width="4" stroke-linejoin="round" />
+                <path d="M166 42C180 28 191 39 177 50Z" fill="#FF7FA3" stroke="#533E38" stroke-width="4" stroke-linejoin="round" />
+                <circle cx="165" cy="43" r="6" fill="#FFD166" stroke="#533E38" stroke-width="3.5" />
+              </g>
+
+              <!-- 꾸미기 액세서리 2: 새싹 핀 -->
+              <g id="acc-sprout" class="accessory">
+                <path d="M120 38C120 26 122 18 124 14" stroke="#533E38" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M122 21C110 8 98 18 109 27C115 30 120 26 122 21Z" fill="#86EFAC" stroke="#533E38" stroke-width="4" stroke-linejoin="round" />
+                <path d="M123 19C135 6 146 16 135 25C129 28 125 24 123 19Z" fill="#4ADE80" stroke="#533E38" stroke-width="4" stroke-linejoin="round" />
+              </g>
+
+              <!-- 꾸미기 액세서리 3: 동그란 안경 -->
+              <g id="acc-glasses" class="accessory">
+                <circle cx="91" cy="116" r="19" fill="rgba(186,230,253,0.22)" stroke="#533E38" stroke-width="4.2" />
+                <circle cx="149" cy="116" r="19" fill="rgba(186,230,253,0.22)" stroke="#533E38" stroke-width="4.2" />
+                <path d="M110 116C114 111 126 111 130 116" stroke="#533E38" stroke-width="4.2" stroke-linecap="round" fill="none" />
+              </g>
+
+              <!-- 꾸미기 액세서리 4: 미니 별 핀 -->
+              <g id="acc-star" class="accessory">
+                <path
+                  d="M74 34L79 44L90 45.5L82 53L84 64L74 58.5L64 64L66 53L58 45.5L69 44Z"
+                  fill="#FDE047"
+                  stroke="#533E38"
+                  stroke-width="3.8"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- 꾸미기 액세서리 5: 황금 왕관 -->
+              <g id="acc-crown" class="accessory">
+                <path
+                  d="M92 40L96 14L111 27L120 10L129 27L144 14L148 40Z"
+                  fill="#FFD166"
+                  stroke="#533E38"
+                  stroke-width="4.5"
+                  stroke-linejoin="round"
+                />
+                <circle cx="120" cy="31" r="4" fill="#FF7FA3" />
+                <circle cx="104" cy="33" r="3" fill="#7DD3FC" />
+                <circle cx="136" cy="33" r="3" fill="#7DD3FC" />
+              </g>
+            </svg>
+
+            <span id="btnPowerLabel" class="power-label tabular">+1</span>
+          </button>
+
+          <div class="chiikawa-shadow" aria-hidden="true"></div>
+        </div>
+
+        <!-- 클릭 외 돌보기 & 미니 뽑기 액션 버튼 -->
+        <div class="care-actions">
+          <button type="button" id="snackBtn" class="care-btn snack">
+            <span class="care-btn-title">간식 주기</span>
+            <span id="snackCostText" class="care-btn-sub tabular">10 코인 · 포만감+35</span>
+          </button>
+          <button type="button" id="petBtn" class="care-btn pet">
+            <span class="care-btn-title">쓰다듬기</span>
+            <span id="petStatusText" class="care-btn-sub">무료 · 기분+25</span>
+          </button>
+          <button type="button" id="gachaBtn" class="care-btn gacha">
+            <span class="care-btn-title">간식 뽑기</span>
+            <span id="gachaCostText" class="care-btn-sub tabular">30 코인 · 행운 보상</span>
+          </button>
+        </div>
+
+        <p class="arena-caption">포만감과 기분이 70% 이상이면 코인 ×1.5배 · Space/Enter 키 지원</p>
+      </section>
+
+      <!-- 오른쪽: 업그레이드 / 꾸미기 / 미션 -->
+      <aside class="panel" aria-label="상점 및 즐길거리">
+        <div class="filter-tabs" role="tablist" aria-label="메뉴 전환">
+          <button type="button" class="filter-tab active" data-tab="click" role="tab" aria-selected="true">클릭 강화</button>
+          <button type="button" class="filter-tab" data-tab="auto" role="tab" aria-selected="false">자동 생산</button>
+          <button type="button" class="filter-tab" data-tab="wardrobe" role="tab" aria-selected="false">꾸미기</button>
+          <button type="button" class="filter-tab" data-tab="quests" role="tab" aria-selected="false">미션</button>
+        </div>
+
+        <div id="rightList" class="card-list"></div>
+      </aside>
+    </main>
+
+    <!-- 하단 정보 -->
+    <footer class="footer">
+      <span>치이카와 키우기 · 진행 내용은 브라우저에 자동 저장됩니다.</span>
+      <span id="ownedTotalText" class="tabular">총 업그레이드 0개 · 별사탕 0회</span>
+    </footer>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- 초기화 확인 모달 -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h3 id="resetModalTitle" class="modal-title">게임을 초기화할까요?</h3>
+      <p class="modal-desc">보유 코인, 레벨 1~10 기록, 업그레이드, 꾸미기 아이템, 미션 보상이 모두 처음 상태로 돌아갑니다.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelResetBtn" class="btn-ghost">취소</button>
+        <button type="button" id="confirmResetBtn" class="btn-danger">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ===================================================================
+         1. 게임 밸런스 상수 (이 구역에서 모든 수치를 쉽게 조절할 수 있습니다)
+         =================================================================== */
+      const GAME_CONFIG = {
+        SAVE_KEY: "clicker-empire-save-v1", // 기존 저장 데이터 호환 유지
+        BASE_CLICK_POWER: 1,                // 기본 클릭당 코인
+        TICK_INTERVAL_MS: 100,              // 자동 생산 / 게이지 감소 주기 (0.1초)
+        SAVE_INTERVAL_MS: 3000,             // 자동 저장 주기 (3초)
+        FLOATING_TEXT_LIMIT: 16,            // 동시 플로팅 텍스트 최대 개수
+        HUNGER_DECAY_PER_SEC: 0.7,          // 초당 포만감 감소
+        MOOD_DECAY_PER_SEC: 0.55,           // 초당 기분 감소
+        HAPPY_THRESHOLD: 70,                // 행복 보너스 발동 기준 (%)
+        HAPPY_MULTIPLIER: 1.5,              // 행복 보너스 배수
+        FEVER_MULTIPLIER: 2.5,              // 뽑기 피버 배수
+        FEVER_DURATION_SEC: 12,             // 뽑기 피버 지속 시간 (초)
+        PET_COOLDOWN_SEC: 4,                // 쓰다듬기 쿨다운 (초)
+        STAR_MIN_DELAY_MS: 18000,           // 별사탕 등장 최소 간격
+        STAR_MAX_DELAY_MS: 30000,           // 별사탕 등장 최대 간격
+        STAR_LIFETIME_MS: 8500,             // 별사탕 유지 시간
+      };
+
+      const SPARK_COLORS = ["#FF7FA3", "#FFD166", "#7DD3FC", "#86EFAC", "#C4B5FD"];
+
+      // 레벨 1 ~ 10 달성 단계 (누적 획득 코인 기준)
+      const LEVEL_MILESTONES = [
+        { level: 1, target: 0, label: "아기 치이카와" },
+        { level: 2, target: 100, label: "풀뽑기 초보" },
+        { level: 3, target: 500, label: "딸기우유 수집가" },
+        { level: 4, target: 1500, label: "간식 가게 손님" },
+        { level: 5, target: 5000, label: "리본 달인" },
+        { level: 6, target: 15000, label: "토벌대 신입" },
+        { level: 7, target: 50000, label: "별사탕 탐험가" },
+        { level: 8, target: 150000, label: "달콤 마을 영웅" },
+        { level: 9, target: 500000, label: "황금 왕관 친구" },
+        { level: 10, target: 1500000, label: "전설의 치이카와" },
+      ];
+
+      // 업그레이드 목록
+      const UPGRADES = [
+        { id: "better_click", name: "말랑 젤리 클릭", desc: "클릭당 코인 +1", type: "click", baseCost: 15, costMultiplier: 1.32, value: 1 },
+        { id: "gold_cursor", name: "딸기 리본 쿠션", desc: "클릭당 코인 +5", type: "click", baseCost: 120, costMultiplier: 1.36, value: 5 },
+        { id: "plasma_glove", name: "폭신 곰돌이 장갑", desc: "클릭당 코인 +22", type: "click", baseCost: 950, costMultiplier: 1.38, value: 22 },
+        { id: "magic_wand", name: "반짝 요술봉", desc: "클릭당 코인 +75", type: "click", baseCost: 6500, costMultiplier: 1.4, value: 75 },
+        { id: "empire_core", name: "왕관 케이크 타워", desc: "클릭당 코인 +240", type: "click", baseCost: 35000, costMultiplier: 1.42, value: 240 },
+
+        { id: "auto_drone", name: "미니 자동 로봇", desc: "자동 생산 +1/초", type: "auto", baseCost: 25, costMultiplier: 1.25, value: 1 },
+        { id: "mini_generator", name: "꿀단지 발전기", desc: "자동 생산 +6/초", type: "auto", baseCost: 240, costMultiplier: 1.28, value: 6 },
+        { id: "coin_factory", name: "푸딩 코인 공방", desc: "자동 생산 +30/초", type: "auto", baseCost: 1600, costMultiplier: 1.32, value: 30 },
+        { id: "quantum_miner", name: "별사탕 채굴기", desc: "자동 생산 +140/초", type: "auto", baseCost: 11000, costMultiplier: 1.35, value: 140 },
+        { id: "cloud_castle", name: "솜사탕 구름성", desc: "자동 생산 +650/초", type: "auto", baseCost: 72000, costMultiplier: 1.38, value: 650 },
+      ];
+
+      // 치이카와 꾸미기 액세서리
+      const ACCESSORIES = [
+        { id: "none", name: "기본 모습", desc: "아무것도 쓰지 않은 순수한 치이카와", cost: 0 },
+        { id: "ribbon", name: "딸기 리본", desc: "오른쪽 귀에 다는 사랑스러운 핑크 리본", cost: 50 },
+        { id: "sprout", name: "새싹 핀", desc: "머리 위에 톡 올라온 초록 새싹", cost: 250 },
+        { id: "glasses", name: "동그란 안경", desc: "똑똑해 보이는 귀여운 동글이 안경", cost: 800 },
+        { id: "star", name: "별 머리핀", desc: "반짝이는 노란 별사탕 머리핀", cost: 2500 },
+        { id: "crown", name: "황금 왕관", desc: "Lv.10에 어울리는 작은 왕관", cost: 10000 },
+      ];
+
+      // 미션 목록 (보상 코인 지급)
+      const QUESTS = [
+        { id: "q_click_30", name: "첫 번째 교감", desc: "치이카와를 30번 클릭하기", target: 30, reward: 60, get: (s) => s.totalClicks },
+        { id: "q_snack_3", name: "간식 시간", desc: "간식 주기 3번 사용하기", target: 3, reward: 150, get: (s) => s.snacksGiven },
+        { id: "q_upgrade_5", name: "열심히 모으기", desc: "업그레이드 총 5개 구매하기", target: 5, reward: 300, get: () => getTotalOwnedCount() },
+        { id: "q_gacha_3", name: "두근두근 뽑기", desc: "간식 뽑기 3번 도전하기", target: 3, reward: 600, get: (s) => s.gachaSpins },
+        { id: "q_star_1", name: "반짝이는 행운", desc: "아레나의 황금 별사탕 1개 잡기", target: 1, reward: 1000, get: (s) => s.starsCaught },
+        { id: "q_wear_1", name: "멋쟁이 변신", desc: "꾸미기 아이템 1개 이상 구매하기", target: 1, reward: 800, get: (s) => s.unlockedAccessories.filter((id) => id !== "none").length },
+        { id: "q_lvl_5", name: "리본 달인 도전", desc: "치이카와 레벨 5 달성하기", target: 5, reward: 2500, get: () => getCurrentLevelInfo().current.level },
+        { id: "q_lvl_10", name: "전설의 치이카와", desc: "최고 레벨 10 달성하기", target: 10, reward: 50000, get: () => getCurrentLevelInfo().current.level },
+      ];
+
+      const SNACK_QUOTES = ["냠냠! 맛있어!", "배불러서 행복해!", "고마워~!"];
+      const PET_QUOTES = ["기분 좋아~!", "간지러워 히히", "더 쓰다듬어줘!"];
+      const CLICK_QUOTES = ["에헤헤!", "반짝!", "으쌰으쌰!"];
+
+      /* ===================================================================
+         2. 게임 상태 및 기본값
+         =================================================================== */
+      function createDefaultState() {
+        return {
+          coins: 0,
+          totalEarned: 0,
+          totalClicks: 0,
+          owned: {},
+          highestLevel: 1,
+          soundEnabled: true,
+          hunger: 85,
+          mood: 85,
+          snacksGiven: 0,
+          petsGiven: 0,
+          gachaSpins: 0,
+          starsCaught: 0,
+          unlockedAccessories: ["none"],
+          equippedAccessory: "none",
+          claimedQuests: [],
+        };
+      }
+
+      let state = createDefaultState();
+      let currentTab = "click";
+      let feverRemainingSec = 0;
+      let petCooldownSec = 0;
+      let happyTempTimer = 0;
+      let bubbleTimer = 0;
+      let lastLevelPipSignature = "";
+      let activeStarTimer = 0;
+      let starElement = null;
+
+      /* ===================================================================
+         3. 숫자 포맷팅 유틸리티
+         =================================================================== */
+      function formatNumber(num) {
+        const value = Math.floor(num);
+        if (value < 10000) return value.toLocaleString("ko-KR");
+        if (value < 1000000) return (value / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+        if (value < 1000000000) return (value / 1000000).toFixed(2).replace(/\.00$/, "") + "M";
+        return (value / 1000000000).toFixed(2).replace(/\.00$/, "") + "B";
+      }
+
+      /* ===================================================================
+         4. Web Audio API 귀여운 팝 사운드 엔진
+         =================================================================== */
+      const SoundFX = {
+        ctx: null,
+
+        ensure() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          return this.ctx;
+        },
+
+        playTone(type, f1, f2, duration, vol, delay = 0) {
+          if (!state.soundEnabled) return;
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f1, t);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(f2, t + duration * 0.7);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration + 0.01);
+        },
+
+        playClick() {
+          const j = 0.96 + Math.random() * 0.1;
+          this.playTone("sine", 520 * j, 860 * j, 0.085, 0.14);
+        },
+
+        playBuy() {
+          this.playTone("triangle", 587.33, 587.33, 0.15, 0.11, 0);
+          this.playTone("triangle", 783.99, 783.99, 0.16, 0.11, 0.05);
+        },
+
+        playCare() {
+          this.playTone("sine", 440, 660, 0.1, 0.12, 0);
+          this.playTone("sine", 660, 880, 0.12, 0.12, 0.06);
+        },
+
+        playStar() {
+          [659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            this.playTone("sine", f, f, 0.24, 0.11, i * 0.045);
+          });
+        },
+
+        playLevelUp() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.playTone("sine", f, f, 0.34, 0.12, i * 0.075);
+          });
+        },
+      };
+
+      /* ===================================================================
+         5. 게임 수치 계산 로직
+         =================================================================== */
+      function getOwnedCount(upgradeId) {
+        return state.owned[upgradeId] || 0;
+      }
+
+      function getUpgradePrice(upgrade) {
+        return Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, getOwnedCount(upgrade.id)));
+      }
+
+      function getTotalOwnedCount() {
+        return Object.values(state.owned).reduce((sum, n) => sum + n, 0);
+      }
+
+      function getActiveMultiplier() {
+        let mult = 1;
+        if (state.hunger >= GAME_CONFIG.HAPPY_THRESHOLD && state.mood >= GAME_CONFIG.HAPPY_THRESHOLD) {
+          mult *= GAME_CONFIG.HAPPY_MULTIPLIER;
+        }
+        if (feverRemainingSec > 0) {
+          mult *= GAME_CONFIG.FEVER_MULTIPLIER;
+        }
+        return mult;
+      }
+
+      function getBaseClickPower() {
+        let power = GAME_CONFIG.BASE_CLICK_POWER;
+        for (const u of UPGRADES) {
+          if (u.type === "click") power += u.value * getOwnedCount(u.id);
+        }
+        return power;
+      }
+
+      function getBaseAutoCps() {
+        let cps = 0;
+        for (const u of UPGRADES) {
+          if (u.type === "auto") cps += u.value * getOwnedCount(u.id);
+        }
+        return cps;
+      }
+
+      function getEffectiveClickPower() {
+        return Math.max(1, Math.round(getBaseClickPower() * getActiveMultiplier()));
+      }
+
+      function getEffectiveAutoCps() {
+        return getBaseAutoCps() * getActiveMultiplier();
+      }
+
+      function getSnackCost() {
+        const lv = getCurrentLevelInfo().current.level;
+        return Math.max(10, Math.round(10 * Math.pow(1.45, lv - 1)));
+      }
+
+      function getGachaCost() {
+        const lv = getCurrentLevelInfo().current.level;
+        return Math.max(30, Math.round(30 * Math.pow(1.55, lv - 1)));
+      }
+
+      function getCurrentLevelInfo() {
+        let current = LEVEL_MILESTONES[0];
+        let next = LEVEL_MILESTONES[1] || null;
+
+        for (let i = 0; i < LEVEL_MILESTONES.length; i++) {
+          if (state.totalEarned >= LEVEL_MILESTONES[i].target) {
+            current = LEVEL_MILESTONES[i];
+            next = LEVEL_MILESTONES[i + 1] || null;
+          }
+        }
+
+        let percent = 100;
+        if (next) {
+          const span = next.target - current.target;
+          percent = Math.max(0, Math.min(100, ((state.totalEarned - current.target) / span) * 100));
+        }
+
+        return { current, next, percent };
+      }
+
+      /* ===================================================================
+         6. localStorage 저장 / 불러오기 / 초기화
+         =================================================================== */
+      function saveGame() {
+        try {
+          localStorage.setItem(GAME_CONFIG.SAVE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // 무시
+        }
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(GAME_CONFIG.SAVE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            const def = createDefaultState();
+            state = {
+              ...def,
+              ...parsed,
+              coins: Number(parsed.coins) || 0,
+              totalEarned: Number(parsed.totalEarned) || 0,
+              totalClicks: Number(parsed.totalClicks) || 0,
+              owned: parsed.owned && typeof parsed.owned === "object" ? parsed.owned : {},
+              highestLevel: Number(parsed.highestLevel) || 1,
+              soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true,
+              hunger: typeof parsed.hunger === "number" ? Math.max(0, Math.min(100, parsed.hunger)) : 85,
+              mood: typeof parsed.mood === "number" ? Math.max(0, Math.min(100, parsed.mood)) : 85,
+              unlockedAccessories: Array.isArray(parsed.unlockedAccessories)
+                ? Array.from(new Set(["none", ...parsed.unlockedAccessories]))
+                : ["none"],
+              equippedAccessory: typeof parsed.equippedAccessory === "string" ? parsed.equippedAccessory : "none",
+              claimedQuests: Array.isArray(parsed.claimedQuests) ? parsed.claimedQuests : [],
+            };
+          }
+        } catch (err) {
+          state = createDefaultState();
+        }
+      }
+
+      function resetGame() {
+        state = createDefaultState();
+        feverRemainingSec = 0;
+        petCooldownSec = 0;
+        lastLevelPipSignature = "";
+        try {
+          localStorage.removeItem(GAME_CONFIG.SAVE_KEY);
+        } catch (err) {
+          // 무시
+        }
+        renderRightPanel();
+        updateHUD();
+        showToast("초기화 완료", "아기 치이카와와 처음부터 다시 시작해요!");
+      }
+
+      /* ===================================================================
+         7. DOM 요소 참조 & UI 렌더링
+         =================================================================== */
+      const el = {
+        coinsValue: document.getElementById("coinsValue"),
+        totalEarnedText: document.getElementById("totalEarnedText"),
+        cpsValue: document.getElementById("cpsValue"),
+        clickPowerText: document.getElementById("clickPowerText"),
+        clicksValue: document.getElementById("clicksValue"),
+        bonusStatusText: document.getElementById("bonusStatusText"),
+        btnPowerLabel: document.getElementById("btnPowerLabel"),
+        levelBadge: document.getElementById("levelBadge"),
+        levelName: document.getElementById("levelName"),
+        levelProgressText: document.getElementById("levelProgressText"),
+        levelProgressFill: document.getElementById("levelProgressFill"),
+        levelProgressBarWrap: document.getElementById("levelProgressBarWrap"),
+        levelSteps: document.getElementById("levelSteps"),
+        hungerText: document.getElementById("hungerText"),
+        hungerFill: document.getElementById("hungerFill"),
+        moodText: document.getElementById("moodText"),
+        moodFill: document.getElementById("moodFill"),
+        arena: document.getElementById("arena"),
+        speechBubble: document.getElementById("speechBubble"),
+        bonusIndicator: document.getElementById("bonusIndicator"),
+        coinClickBtn: document.getElementById("coinClickBtn"),
+        snackBtn: document.getElementById("snackBtn"),
+        snackCostText: document.getElementById("snackCostText"),
+        petBtn: document.getElementById("petBtn"),
+        petStatusText: document.getElementById("petStatusText"),
+        gachaBtn: document.getElementById("gachaBtn"),
+        gachaCostText: document.getElementById("gachaCostText"),
+        rightList: document.getElementById("rightList"),
+        ownedTotalText: document.getElementById("ownedTotalText"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        resetModal: document.getElementById("resetModal"),
+        cancelResetBtn: document.getElementById("cancelResetBtn"),
+        confirmResetBtn: document.getElementById("confirmResetBtn"),
+        toastStack: document.getElementById("toastStack"),
+        filterTabs: document.querySelectorAll(".filter-tab"),
+        accElements: {
+          ribbon: document.getElementById("acc-ribbon"),
+          sprout: document.getElementById("acc-sprout"),
+          glasses: document.getElementById("acc-glasses"),
+          star: document.getElementById("acc-star"),
+          crown: document.getElementById("acc-crown"),
+        },
+      };
+
+      const upgradeCardRefs = new Map();
+      const accessoryCardRefs = new Map();
+      const questCardRefs = new Map();
+
+      function renderRightPanel() {
+        el.rightList.innerHTML = "";
+        upgradeCardRefs.clear();
+        accessoryCardRefs.clear();
+        questCardRefs.clear();
+
+        if (currentTab === "click" || currentTab === "auto") {
+          UPGRADES.filter((u) => u.type === currentTab).forEach((u) => {
+            const card = document.createElement("div");
+            card.className = "item-card locked";
+
+            const info = document.createElement("div");
+            info.className = "item-info";
+            const row = document.createElement("div");
+            row.className = "item-name-row";
+            const nameEl = document.createElement("span");
+            nameEl.className = "item-name";
+            nameEl.textContent = u.name;
+            const metaEl = document.createElement("span");
+            metaEl.className = "item-meta tabular";
+            row.append(nameEl, metaEl);
+            const descEl = document.createElement("p");
+            descEl.className = "item-desc";
+            descEl.textContent = u.desc;
+            info.append(row, descEl);
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "action-btn";
+            btn.addEventListener("click", () => buyUpgrade(u.id));
+            const mainText = document.createElement("span");
+            mainText.className = "tabular";
+            const subText = document.createElement("span");
+            subText.className = "sub";
+            btn.append(mainText, subText);
+
+            card.append(info, btn);
+            el.rightList.appendChild(card);
+            upgradeCardRefs.set(u.id, { upgrade: u, card, metaEl, btn, mainText, subText });
+          });
+        } else if (currentTab === "wardrobe") {
+          ACCESSORIES.forEach((acc) => {
+            const card = document.createElement("div");
+            card.className = "item-card";
+
+            const info = document.createElement("div");
+            info.className = "item-info";
+            const nameEl = document.createElement("span");
+            nameEl.className = "item-name";
+            nameEl.textContent = acc.name;
+            const descEl = document.createElement("p");
+            descEl.className = "item-desc";
+            descEl.textContent = acc.desc;
+            info.append(nameEl, descEl);
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "action-btn";
+            btn.addEventListener("click", () => handleAccessoryAction(acc.id));
+            const mainText = document.createElement("span");
+            const subText = document.createElement("span");
+            subText.className = "sub";
+            btn.append(mainText, subText);
+
+            card.append(info, btn);
+            el.rightList.appendChild(card);
+            accessoryCardRefs.set(acc.id, { acc, card, btn, mainText, subText });
+          });
+        } else if (currentTab === "quests") {
+          QUESTS.forEach((q) => {
+            const card = document.createElement("div");
+            card.className = "item-card";
+
+            const info = document.createElement("div");
+            info.className = "item-info";
+            const row = document.createElement("div");
+            row.className = "item-name-row";
+            const nameEl = document.createElement("span");
+            nameEl.className = "item-name";
+            nameEl.textContent = q.name;
+            const metaEl = document.createElement("span");
+            metaEl.className = "item-meta tabular";
+            row.append(nameEl, metaEl);
+            const descEl = document.createElement("p");
+            descEl.className = "item-desc";
+            descEl.textContent = q.desc;
+            const bar = document.createElement("div");
+            bar.className = "quest-bar";
+            const fill = document.createElement("div");
+            fill.className = "quest-bar-fill";
+            bar.appendChild(fill);
+            info.append(row, descEl, bar);
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "action-btn";
+            btn.addEventListener("click", () => claimQuest(q.id));
+            const mainText = document.createElement("span");
+            mainText.className = "tabular";
+            const subText = document.createElement("span");
+            subText.className = "sub";
+            btn.append(mainText, subText);
+
+            card.append(info, btn);
+            el.rightList.appendChild(card);
+            questCardRefs.set(q.id, { quest: q, card, metaEl, fill, btn, mainText, subText });
+          });
+        }
+
+        updateRightPanelStates();
+      }
+
+      function updateRightPanelStates() {
+        for (const ref of upgradeCardRefs.values()) {
+          const owned = getOwnedCount(ref.upgrade.id);
+          const price = getUpgradePrice(ref.upgrade);
+          const canBuy = state.coins >= price;
+          ref.metaEl.textContent = `보유 ${owned}개`;
+          ref.mainText.textContent = formatNumber(price);
+          ref.subText.textContent = canBuy ? "구매하기" : "코인 부족";
+          ref.btn.disabled = !canBuy;
+          ref.card.classList.toggle("affordable", canBuy);
+          ref.card.classList.toggle("locked", !canBuy);
+        }
+
+        for (const ref of accessoryCardRefs.values()) {
+          const owned = state.unlockedAccessories.includes(ref.acc.id);
+          const equipped = state.equippedAccessory === ref.acc.id;
+          const canBuy = state.coins >= ref.acc.cost;
+
+          ref.card.classList.toggle("equipped", equipped);
+          ref.card.classList.toggle("affordable", !owned && canBuy);
+          ref.card.classList.toggle("locked", !owned && !canBuy);
+
+          if (equipped) {
+            ref.btn.className = "action-btn done";
+            ref.btn.disabled = true;
+            ref.mainText.textContent = "착용 중";
+            ref.subText.textContent = "완료";
+          } else if (owned) {
+            ref.btn.className = "action-btn equip";
+            ref.btn.disabled = false;
+            ref.mainText.textContent = "착용하기";
+            ref.subText.textContent = "보유 중";
+          } else {
+            ref.btn.className = "action-btn";
+            ref.btn.disabled = !canBuy;
+            ref.mainText.textContent = formatNumber(ref.acc.cost);
+            ref.subText.textContent = canBuy ? "구매하기" : "코인 부족";
+          }
+        }
+
+        for (const ref of questCardRefs.values()) {
+          const claimed = state.claimedQuests.includes(ref.quest.id);
+          const current = Math.min(ref.quest.target, ref.quest.get(state));
+          const ready = current >= ref.quest.target && !claimed;
+          const pct = Math.min(100, (current / ref.quest.target) * 100);
+
+          ref.metaEl.textContent = `${formatNumber(current)} / ${formatNumber(ref.quest.target)}`;
+          ref.fill.style.width = `${pct.toFixed(1)}%`;
+          ref.card.classList.toggle("equipped", claimed);
+          ref.card.classList.toggle("affordable", ready);
+          ref.card.classList.toggle("locked", !claimed && !ready);
+
+          if (claimed) {
+            ref.btn.className = "action-btn done";
+            ref.btn.disabled = true;
+            ref.mainText.textContent = "수령 완료";
+            ref.subText.textContent = "성공";
+          } else if (ready) {
+            ref.btn.className = "action-btn claim";
+            ref.btn.disabled = false;
+            ref.mainText.textContent = `+${formatNumber(ref.quest.reward)}`;
+            ref.subText.textContent = "보상 받기";
+          } else {
+            ref.btn.className = "action-btn";
+            ref.btn.disabled = true;
+            ref.mainText.textContent = `+${formatNumber(ref.quest.reward)}`;
+            ref.subText.textContent = "진행 중";
+          }
+        }
+      }
+
+      function renderLevelSteps(currentLevel) {
+        const sig = `${currentLevel}`;
+        if (sig === lastLevelPipSignature) return;
+        lastLevelPipSignature = sig;
+
+        el.levelSteps.innerHTML = "";
+        for (const m of LEVEL_MILESTONES) {
+          const pip = document.createElement("span");
+          pip.className = "level-pip";
+          pip.title = `Lv.${m.level} ${m.label} (${formatNumber(m.target)})`;
+          if (m.level < currentLevel) pip.classList.add("done");
+          else if (m.level === currentLevel) pip.classList.add("current");
+          el.levelSteps.appendChild(pip);
+        }
+      }
+
+      function updateAccessoryVisual() {
+        for (const [id, node] of Object.entries(el.accElements)) {
+          if (!node) continue;
+          node.classList.toggle("show", state.equippedAccessory === id);
+        }
+      }
+
+      function updateSoundButton() {
+        el.soundToggleBtn.textContent = state.soundEnabled ? "사운드 켬" : "사운드 끔";
+        el.soundToggleBtn.classList.toggle("active", state.soundEnabled);
+        el.soundToggleBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+      }
+
+      function updateHUD() {
+        const mult = getActiveMultiplier();
+        const clickPower = getEffectiveClickPower();
+        const cps = getEffectiveAutoCps();
+        const levelInfo = getCurrentLevelInfo();
+        const isHappy = state.hunger >= GAME_CONFIG.HAPPY_THRESHOLD && state.mood >= GAME_CONFIG.HAPPY_THRESHOLD;
+        const isSad = state.hunger < 30 || state.mood < 30;
+
+        el.coinsValue.textContent = formatNumber(state.coins);
+        el.totalEarnedText.textContent = `누적 획득 ${formatNumber(state.totalEarned)} 코인`;
+        el.cpsValue.textContent = `+${formatNumber(cps)}/초`;
+        el.clickPowerText.textContent = `클릭당 +${formatNumber(clickPower)} 코인`;
+        el.clicksValue.textContent = formatNumber(state.totalClicks);
+        el.btnPowerLabel.textContent = `+${formatNumber(clickPower)}`;
+        el.ownedTotalText.textContent = `총 업그레이드 ${getTotalOwnedCount()}개 · 별사탕 ${state.starsCaught}회`;
+
+        if (feverRemainingSec > 0) {
+          el.bonusStatusText.innerHTML = `<span class="fever-inline">피버 ×${mult.toFixed(1)} (${Math.ceil(feverRemainingSec)}초)</span>`;
+          el.bonusIndicator.textContent = `피버 ×${mult.toFixed(1)}`;
+          el.arena.classList.add("fever");
+        } else if (isHappy) {
+          el.bonusStatusText.innerHTML = `<span class="fever-inline">행복 보너스 ×1.5 적용 중</span>`;
+          el.bonusIndicator.textContent = `행복 ×1.5`;
+          el.arena.classList.remove("fever");
+        } else {
+          el.bonusStatusText.textContent = `간식과 쓰다듬기로 보너스 받기`;
+          el.bonusIndicator.textContent = "";
+          el.arena.classList.remove("fever");
+        }
+
+        el.levelBadge.textContent = `Lv.${levelInfo.current.level} / 10`;
+        el.levelName.textContent = levelInfo.current.label;
+        el.levelProgressFill.style.width = `${levelInfo.percent.toFixed(1)}%`;
+        el.levelProgressBarWrap.setAttribute("aria-valuenow", String(Math.round(levelInfo.percent)));
+        el.levelProgressText.textContent = levelInfo.next
+          ? `${formatNumber(state.totalEarned)} / ${formatNumber(levelInfo.next.target)}`
+          : "Lv.10 마스터 달성!";
+
+        el.hungerText.textContent = `${Math.round(state.hunger)}%`;
+        el.hungerFill.style.width = `${state.hunger.toFixed(1)}%`;
+        el.moodText.textContent = `${Math.round(state.mood)}%`;
+        el.moodFill.style.width = `${state.mood.toFixed(1)}%`;
+
+        el.coinClickBtn.classList.toggle("sad", isSad);
+
+        const snackCost = getSnackCost();
+        el.snackBtn.disabled = state.coins < snackCost;
+        el.snackCostText.textContent = `${formatNumber(snackCost)} 코인 · 포만감+35`;
+
+        if (petCooldownSec > 0) {
+          el.petBtn.disabled = true;
+          el.petStatusText.textContent = `${Math.ceil(petCooldownSec)}초 후 가능`;
+        } else {
+          el.petBtn.disabled = false;
+          el.petStatusText.textContent = "무료 · 기분+25";
+        }
+
+        const gachaCost = getGachaCost();
+        el.gachaBtn.disabled = state.coins < gachaCost;
+        el.gachaCostText.textContent = `${formatNumber(gachaCost)} 코인 · 행운 보상`;
+
+        renderLevelSteps(levelInfo.current.level);
+        updateAccessoryVisual();
+        updateRightPanelStates();
+        updateSoundButton();
+      }
+
+      /* ===================================================================
+         8. 인터랙션, 케어, 뽑기, 별사탕, 플로팅 애니메이션
+         =================================================================== */
+      function showSpeech(text, durationMs = 1500) {
+        el.speechBubble.textContent = text;
+        el.speechBubble.classList.add("show");
+        window.clearTimeout(bubbleTimer);
+        bubbleTimer = window.setTimeout(() => {
+          el.speechBubble.classList.remove("show");
+        }, durationMs);
+      }
+
+      function triggerHappyFace(ms = 900) {
+        el.coinClickBtn.classList.add("happy-temp");
+        window.clearTimeout(happyTempTimer);
+        happyTempTimer = window.setTimeout(() => {
+          el.coinClickBtn.classList.remove("happy-temp");
+        }, ms);
+      }
+
+      function showToast(title, desc) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        const t = document.createElement("div");
+        t.className = "toast-title";
+        t.textContent = title;
+        const d = document.createElement("div");
+        d.className = "toast-desc";
+        d.textContent = desc;
+        toast.append(t, d);
+        el.toastStack.appendChild(toast);
+
+        window.setTimeout(() => {
+          toast.style.transition = "opacity 220ms ease, transform 220ms ease";
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px)";
+          window.setTimeout(() => toast.remove(), 240);
+        }, 3200);
+      }
+
+      function checkLevelUp() {
+        const { current } = getCurrentLevelInfo();
+        if (current.level > state.highestLevel) {
+          state.highestLevel = current.level;
+          SoundFX.playLevelUp();
+          showSpeech(`레벨 ${current.level} 달성!`);
+          triggerHappyFace(1400);
+          showToast(
+            `레벨 업! Lv.${current.level} ${current.label}`,
+            `누적 ${formatNumber(current.target)} 코인을 달성했어요!`
+          );
+        }
+      }
+
+      function spawnClickEffects(clientX, clientY, textLabel, isBonus = false) {
+        const rect = el.arena.getBoundingClientRect();
+        const x =
+          typeof clientX === "number"
+            ? clientX - rect.left
+            : rect.width / 2 + (Math.random() - 0.5) * 52;
+        const y =
+          typeof clientY === "number"
+            ? clientY - rect.top
+            : rect.height / 2 + (Math.random() - 0.5) * 32;
+
+        const ripple = document.createElement("span");
+        ripple.className = "ripple";
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        el.arena.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 560);
+
+        const count = isBonus ? 10 : 6;
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement("span");
+          spark.className = "spark";
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const dist = (isBonus ? 64 : 42) + Math.random() * 44;
+          spark.style.left = `${x}px`;
+          spark.style.top = `${y}px`;
+          spark.style.backgroundColor = SPARK_COLORS[i % SPARK_COLORS.length];
+          spark.style.setProperty("--tx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
+          spark.style.setProperty("--ty", `${(Math.sin(angle) * dist - 14).toFixed(1)}px`);
+          el.arena.appendChild(spark);
+          window.setTimeout(() => spark.remove(), 620);
+        }
+
+        const existing = el.arena.querySelectorAll(".floating-text");
+        if (existing.length >= GAME_CONFIG.FLOATING_TEXT_LIMIT) existing[0].remove();
+
+        const floatEl = document.createElement("span");
+        floatEl.className = isBonus ? "floating-text bonus" : "floating-text";
+        floatEl.textContent = textLabel;
+        floatEl.style.left = `${x}px`;
+        floatEl.style.top = `${y}px`;
+        el.arena.appendChild(floatEl);
+        window.setTimeout(() => floatEl.remove(), 840);
+      }
+
+      function handleCoinClick(clientX, clientY) {
+        const gain = getEffectiveClickPower();
+        state.coins += gain;
+        state.totalEarned += gain;
+        state.totalClicks += 1;
+        state.mood = Math.min(100, state.mood + 0.35);
+
+        SoundFX.playClick();
+        spawnClickEffects(clientX, clientY, `+${formatNumber(gain)}`);
+        if (Math.random() < 0.08) {
+          showSpeech(CLICK_QUOTES[Math.floor(Math.random() * CLICK_QUOTES.length)], 950);
+        }
+        checkLevelUp();
+        updateHUD();
+      }
+
+      function handleSnack() {
+        const cost = getSnackCost();
+        if (state.coins < cost) return;
+        state.coins -= cost;
+        state.hunger = Math.min(100, state.hunger + 35);
+        state.mood = Math.min(100, state.mood + 10);
+        state.snacksGiven += 1;
+
+        SoundFX.playCare();
+        triggerHappyFace(1200);
+        showSpeech(SNACK_QUOTES[Math.floor(Math.random() * SNACK_QUOTES.length)]);
+        spawnClickEffects(undefined, undefined, "포만감 +35", true);
+        saveGame();
+        updateHUD();
+      }
+
+      function handlePet() {
+        if (petCooldownSec > 0) return;
+        petCooldownSec = GAME_CONFIG.PET_COOLDOWN_SEC;
+        state.mood = Math.min(100, state.mood + 25);
+        state.petsGiven += 1;
+
+        SoundFX.playCare();
+        triggerHappyFace(1200);
+        showSpeech(PET_QUOTES[Math.floor(Math.random() * PET_QUOTES.length)]);
+        spawnClickEffects(undefined, undefined, "기분 +25", true);
+        saveGame();
+        updateHUD();
+      }
+
+      function handleGacha() {
+        const cost = getGachaCost();
+        if (state.coins < cost) return;
+        state.coins -= cost;
+        state.gachaSpins += 1;
+
+        const roll = Math.random();
+        if (roll < 0.25) {
+          // 피버 당첨!
+          feverRemainingSec = Math.max(feverRemainingSec, GAME_CONFIG.FEVER_DURATION_SEC);
+          SoundFX.playLevelUp();
+          triggerHappyFace(1500);
+          showSpeech("피버 타임! 신난다!");
+          showToast("간식 뽑기 대박!", `12초 동안 코인 ×${GAME_CONFIG.FEVER_MULTIPLIER}배!`);
+          spawnClickEffects(undefined, undefined, "피버 발동!", true);
+        } else if (roll < 0.6) {
+          const prize = Math.round(cost * 2.4);
+          state.coins += prize;
+          state.totalEarned += prize;
+          SoundFX.playStar();
+          triggerHappyFace(1200);
+          showSpeech("꿀푸딩 당첨!");
+          showToast("간식 뽑기 성공!", `꿀푸딩 보너스 +${formatNumber(prize)} 코인 획득!`);
+          spawnClickEffects(undefined, undefined, `+${formatNumber(prize)}`, true);
+        } else if (roll < 0.9) {
+          const prize = Math.round(cost * 1.4);
+          state.coins += prize;
+          state.totalEarned += prize;
+          state.hunger = Math.min(100, state.hunger + 18);
+          SoundFX.playBuy();
+          showSpeech("쿠키 받았다!");
+          showToast("간식 뽑기 결과", `딸기쿠키 +${formatNumber(prize)} 코인 & 포만감 +18`);
+        } else {
+          state.mood = Math.min(100, state.mood + 20);
+          SoundFX.playCare();
+          showSpeech("귀여운 스티커다!");
+          showToast("간식 뽑기 결과", "행운의 스티커 획득! 기분 +20");
+        }
+
+        checkLevelUp();
+        saveGame();
+        updateHUD();
+      }
+
+      function buyUpgrade(upgradeId) {
+        const upgrade = UPGRADES.find((u) => u.id === upgradeId);
+        if (!upgrade) return;
+        const price = getUpgradePrice(upgrade);
+        if (state.coins < price) return;
+
+        state.coins -= price;
+        state.owned[upgradeId] = getOwnedCount(upgradeId) + 1;
+        SoundFX.playBuy();
+        saveGame();
+        updateHUD();
+      }
+
+      function handleAccessoryAction(accId) {
+        const acc = ACCESSORIES.find((a) => a.id === accId);
+        if (!acc) return;
+
+        if (!state.unlockedAccessories.includes(accId)) {
+          if (state.coins < acc.cost) return;
+          state.coins -= acc.cost;
+          state.unlockedAccessories.push(accId);
+          state.equippedAccessory = accId;
+          SoundFX.playStar();
+          triggerHappyFace(1200);
+          showSpeech(`${acc.name} 잘 어울려?`);
+          showToast("새 꾸미기 획득!", `${acc.name}을(를) 바로 착용했어요.`);
+        } else {
+          state.equippedAccessory = accId;
+          SoundFX.playClick();
+          showSpeech(`${acc.name} 착용!`);
+        }
+
+        saveGame();
+        updateHUD();
+      }
+
+      function claimQuest(questId) {
+        const q = QUESTS.find((item) => item.id === questId);
+        if (!q || state.claimedQuests.includes(questId)) return;
+        if (q.get(state) < q.target) return;
+
+        state.claimedQuests.push(questId);
+        state.coins += q.reward;
+        state.totalEarned += q.reward;
+        SoundFX.playLevelUp();
+        triggerHappyFace(1300);
+        showSpeech("미션 성공!");
+        showToast(`미션 보상 수령: ${q.name}`, `+${formatNumber(q.reward)} 코인을 받았어요!`);
+        checkLevelUp();
+        saveGame();
+        updateHUD();
+      }
+
+      /* 랜덤 황금 별사탕 보너스 */
+      function removeStarCandy() {
+        if (starElement) {
+          starElement.remove();
+          starElement = null;
+        }
+        window.clearTimeout(activeStarTimer);
+      }
+
+      function spawnStarCandy() {
+        removeStarCandy();
+        const xPct = Math.random() > 0.5 ? 14 + Math.random() * 10 : 76 + Math.random() * 10;
+        const yPct = 24 + Math.random() * 48;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "star-candy";
+        btn.style.left = `${xPct}%`;
+        btn.style.top = `${yPct}%`;
+        btn.setAttribute("aria-label", "황금 별사탕 보너스");
+        btn.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6Z"/></svg>`;
+
+        btn.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const bonus = Math.max(40, Math.round(getEffectiveClickPower() * 14 + getEffectiveAutoCps() * 6));
+          state.coins += bonus;
+          state.totalEarned += bonus;
+          state.starsCaught += 1;
+          state.mood = Math.min(100, state.mood + 12);
+
+          SoundFX.playStar();
+          triggerHappyFace(1300);
+          showSpeech("반짝! 별사탕!");
+          spawnClickEffects(e.clientX, e.clientY, `별사탕 +${formatNumber(bonus)}`, true);
+          showToast("황금 별사탕 획득!", `+${formatNumber(bonus)} 코인이 추가되었어요.`);
+          removeStarCandy();
+          checkLevelUp();
+          saveGame();
+          updateHUD();
+        });
+
+        starElement = btn;
+        el.arena.appendChild(btn);
+        activeStarTimer = window.setTimeout(removeStarCandy, GAME_CONFIG.STAR_LIFETIME_MS);
+      }
+
+      function scheduleNextStar() {
+        const delay =
+          GAME_CONFIG.STAR_MIN_DELAY_MS +
+          Math.random() * (GAME_CONFIG.STAR_MAX_DELAY_MS - GAME_CONFIG.STAR_MIN_DELAY_MS);
+        window.setTimeout(() => {
+          spawnStarCandy();
+          scheduleNextStar();
+        }, delay);
+      }
+
+      /* ===================================================================
+         9. 이벤트 바인딩 및 루프 시작
+         =================================================================== */
+      function bindEvents() {
+        el.coinClickBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          el.coinClickBtn.classList.add("pressed");
+          handleCoinClick(e.clientX, e.clientY);
+        });
+
+        const releaseButton = () => el.coinClickBtn.classList.remove("pressed");
+        el.coinClickBtn.addEventListener("pointerup", releaseButton);
+        el.coinClickBtn.addEventListener("pointerleave", releaseButton);
+        el.coinClickBtn.addEventListener("pointercancel", releaseButton);
+
+        el.snackBtn.addEventListener("click", handleSnack);
+        el.petBtn.addEventListener("click", handlePet);
+        el.gachaBtn.addEventListener("click", handleGacha);
+
+        window.addEventListener("keydown", (e) => {
+          if (e.repeat || el.resetModal.classList.contains("open")) return;
+          const activeTag = document.activeElement?.tagName;
+          if (activeTag === "BUTTON" && document.activeElement !== el.coinClickBtn) return;
+
+          if (e.code === "Space" || e.code === "Enter") {
+            e.preventDefault();
+            el.coinClickBtn.classList.add("pressed");
+            handleCoinClick();
+          }
+        });
+
+        window.addEventListener("keyup", (e) => {
+          if (e.code === "Space" || e.code === "Enter") el.coinClickBtn.classList.remove("pressed");
+        });
+
+        el.filterTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            currentTab = tab.dataset.tab || "click";
+            el.filterTabs.forEach((t) => {
+              const active = t === tab;
+              t.classList.toggle("active", active);
+              t.setAttribute("aria-selected", String(active));
+            });
+            renderRightPanel();
+          });
+        });
+
+        el.soundToggleBtn.addEventListener("click", () => {
+          state.soundEnabled = !state.soundEnabled;
+          updateSoundButton();
+          saveGame();
+          if (state.soundEnabled) SoundFX.playClick();
+        });
+
+        el.resetBtn.addEventListener("click", () => el.resetModal.classList.add("open"));
+        el.cancelResetBtn.addEventListener("click", () => el.resetModal.classList.remove("open"));
+        el.resetModal.addEventListener("click", (e) => {
+          if (e.target === el.resetModal) el.resetModal.classList.remove("open");
+        });
+        el.confirmResetBtn.addEventListener("click", () => {
+          el.resetModal.classList.remove("open");
+          resetGame();
+        });
+
+        window.addEventListener("beforeunload", saveGame);
+      }
+
+      function startLoops() {
+        const dt = GAME_CONFIG.TICK_INTERVAL_MS / 1000;
+
+        window.setInterval(() => {
+          const cps = getEffectiveAutoCps();
+          if (cps > 0) {
+            state.coins += cps * dt;
+            state.totalEarned += cps * dt;
+            checkLevelUp();
+          }
+
+          state.hunger = Math.max(0, state.hunger - GAME_CONFIG.HUNGER_DECAY_PER_SEC * dt);
+          state.mood = Math.max(0, state.mood - GAME_CONFIG.MOOD_DECAY_PER_SEC * dt);
+
+          if (feverRemainingSec > 0) feverRemainingSec = Math.max(0, feverRemainingSec - dt);
+          if (petCooldownSec > 0) petCooldownSec = Math.max(0, petCooldownSec - dt);
+
+          updateHUD();
+        }, GAME_CONFIG.TICK_INTERVAL_MS);
+
+        window.setInterval(saveGame, GAME_CONFIG.SAVE_INTERVAL_MS);
+        scheduleNextStar();
+      }
+
+      function init() {
+        loadGame();
+        renderRightPanel();
+        updateHUD();
+        bindEvents();
+        startLoops();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

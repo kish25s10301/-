@@ -1,0 +1,6 @@
+{
+  "name": "클릭 아틀리에",
+  "description": "기계식 스위치 사운드, 실시간 CPS 측정, 업그레이드와 환생을 즐길 수 있는 감각적인 클릭 시뮬레이터",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
